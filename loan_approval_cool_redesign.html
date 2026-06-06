@@ -1,0 +1,207 @@
+
+<h2 class="sr-only">Loan approval predictor — enter your income, credit score, and loan amount for an AI-powered decision</h2>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.lp{font-family:'Syne',sans-serif;padding:0 0 2rem}
+.lp-hero{background:#0C447C;border-radius:16px;padding:2rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.lp-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:#185FA5;opacity:.5}
+.lp-hero::after{content:'';position:absolute;bottom:-30px;left:60px;width:100px;height:100px;border-radius:50%;background:#042C53;opacity:.6}
+.lp-badge{font-family:'DM Mono',monospace;font-size:11px;color:#85B7EB;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;position:relative;z-index:1}
+.lp-title{font-size:28px;font-weight:800;color:#fff;line-height:1.1;position:relative;z-index:1;margin-bottom:4px}
+.lp-sub{font-size:13px;color:#85B7EB;font-family:'DM Mono',monospace;position:relative;z-index:1}
+.lp-dots{display:flex;gap:8px;margin-top:16px;position:relative;z-index:1}
+.lp-dot{width:8px;height:8px;border-radius:50%;background:#378ADD}
+.lp-dot:nth-child(2){background:#85B7EB}
+.lp-dot:nth-child(3){background:#B5D4F4;opacity:.5}
+
+.lp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.lp-field{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:14px 16px;transition:border-color .2s}
+.lp-field:focus-within{border-color:#378ADD}
+.lp-field label{display:block;font-size:11px;font-family:'DM Mono',monospace;color:var(--color-text-secondary);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.lp-field input{width:100%;border:none;outline:none;background:transparent;font-size:18px;font-weight:700;font-family:'Syne',sans-serif;color:var(--color-text-primary)}
+.lp-field input::placeholder{color:var(--color-text-tertiary);font-weight:700}
+.lp-field .unit{font-size:11px;color:var(--color-text-tertiary);font-family:'DM Mono',monospace;margin-top:2px}
+
+.lp-btn{width:100%;padding:14px;border-radius:12px;border:none;background:#0C447C;color:#fff;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.02em;transition:background .15s,transform .1s;margin-bottom:1.5rem}
+.lp-btn:hover{background:#185FA5}
+.lp-btn:active{transform:scale(.99)}
+
+.lp-result{border-radius:16px;padding:1.5rem;margin-bottom:1.5rem;display:none;position:relative;overflow:hidden}
+.lp-result.approved{background:#EAF3DE;border:2px solid #3B6D11}
+.lp-result.rejected{background:#FCEBEB;border:2px solid #A32D2D}
+.lp-result-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.lp-verdict{font-family:'Syne',sans-serif;font-size:32px;font-weight:800}
+.lp-result.approved .lp-verdict{color:#27500A}
+.lp-result.rejected .lp-verdict{color:#791F1F}
+.lp-result-icon{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+.lp-result.approved .lp-result-icon{background:#3B6D11;color:#EAF3DE}
+.lp-result.rejected .lp-result-icon{background:#A32D2D;color:#FCEBEB}
+.lp-result-detail{font-size:13px;font-family:'DM Mono',monospace;margin-bottom:16px}
+.lp-result.approved .lp-result-detail{color:#3B6D11}
+.lp-result.rejected .lp-result-detail{color:#A32D2D}
+
+.lp-prob-label{font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:6px}
+.lp-prob-track{height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin-bottom:4px}
+.lp-prob-fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.lp-result.approved .lp-prob-fill{background:#3B6D11}
+.lp-result.rejected .lp-prob-fill{background:#A32D2D}
+.lp-prob-pct{font-size:22px;font-weight:700;font-family:'Syne',sans-serif}
+.lp-result.approved .lp-prob-pct{color:#27500A}
+.lp-result.rejected .lp-prob-pct{color:#791F1F}
+
+.lp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.lp-stat{background:var(--color-background-secondary);border-radius:12px;padding:14px;border:0.5px solid var(--color-border-tertiary)}
+.lp-stat-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--color-text-primary)}
+.lp-stat-lbl{font-family:'DM Mono',monospace;font-size:11px;color:var(--color-text-secondary);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+
+.lp-section-title{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:10px}
+.lp-matrix{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px;max-width:300px;margin-bottom:1.5rem}
+.mc{padding:10px 14px;border-radius:8px;text-align:center;font-family:'DM Mono',monospace;font-size:13px;font-weight:500}
+.mc-h{background:none;color:var(--color-text-secondary);font-size:11px}
+.mc-tp,.mc-tn{background:#EAF3DE;color:#27500A}
+.mc-fp,.mc-fn{background:#FCEBEB;color:#791F1F}
+
+.lp-factors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lp-factor{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:12px 14px}
+.lp-factor-name{font-family:'DM Mono',monospace;font-size:11px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.lp-factor-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--color-text-primary)}
+.lp-factor-bar{height:3px;background:var(--color-border-tertiary);border-radius:99px;margin-top:6px;overflow:hidden}
+.lp-factor-bar-fill{height:100%;border-radius:99px;background:#378ADD;transition:width .5s}
+</style>
+
+<div class="lp">
+  <div class="lp-hero">
+    <div class="lp-badge">AI-powered · logistic regression</div>
+    <div class="lp-title">Loan approval<br>predictor</div>
+    <div class="lp-sub">21 samples · 3 features · real-time decision</div>
+    <div class="lp-dots"><div class="lp-dot"></div><div class="lp-dot"></div><div class="lp-dot"></div></div>
+  </div>
+
+  <div class="lp-grid">
+    <div class="lp-field">
+      <label>Annual income</label>
+      <input type="number" id="income" placeholder="45000" min="0">
+      <div class="unit">rupees / year</div>
+    </div>
+    <div class="lp-field">
+      <label>Credit score</label>
+      <input type="number" id="credit" placeholder="72" min="0" max="100">
+      <div class="unit">scale 0 – 100</div>
+    </div>
+    <div class="lp-field">
+      <label>Loan amount</label>
+      <input type="number" id="loan" placeholder="300000" min="0">
+      <div class="unit">rupees total</div>
+    </div>
+  </div>
+
+  <button class="lp-btn" onclick="predict()">
+    <i class="ti ti-bolt" aria-hidden="true"></i> Run prediction
+  </button>
+
+  <div class="lp-result" id="result">
+    <div class="lp-result-top">
+      <div>
+        <div id="r-verdict" class="lp-verdict">Approved</div>
+        <div id="r-detail" class="lp-result-detail"></div>
+      </div>
+      <div id="r-icon" class="lp-result-icon"><i class="ti ti-check"></i></div>
+    </div>
+    <div class="lp-prob-label">Approval probability</div>
+    <div class="lp-prob-track"><div id="prob-fill" class="lp-prob-fill" style="width:0%"></div></div>
+    <div id="prob-pct" class="lp-prob-pct">0%</div>
+    <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px" id="factor-display">
+      <div class="lp-factor">
+        <div class="lp-factor-name">Income ratio</div>
+        <div class="lp-factor-val" id="f-income">—</div>
+        <div class="lp-factor-bar"><div class="lp-factor-bar-fill" id="fb-income" style="width:0%"></div></div>
+      </div>
+      <div class="lp-factor">
+        <div class="lp-factor-name">Credit score</div>
+        <div class="lp-factor-val" id="f-credit">—</div>
+        <div class="lp-factor-bar"><div class="lp-factor-bar-fill" id="fb-credit" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-stats">
+    <div class="lp-stat"><div class="lp-stat-val" id="acc-val">—</div><div class="lp-stat-lbl">Accuracy</div></div>
+    <div class="lp-stat"><div class="lp-stat-val">21</div><div class="lp-stat-lbl">Samples</div></div>
+    <div class="lp-stat"><div class="lp-stat-val">80/20</div><div class="lp-stat-lbl">Train/test</div></div>
+  </div>
+
+  <div class="lp-section-title">Confusion matrix · test set</div>
+  <div class="lp-matrix">
+    <div class="mc mc-h"></div>
+    <div class="mc mc-h">Pred 0</div>
+    <div class="mc mc-h">Pred 1</div>
+    <div class="mc mc-h">Actual 0</div>
+    <div class="mc mc-tn" id="m-tn">—</div>
+    <div class="mc mc-fp" id="m-fp">—</div>
+    <div class="mc mc-h">Actual 1</div>
+    <div class="mc mc-fn" id="m-fn">—</div>
+    <div class="mc mc-tp" id="m-tp">—</div>
+  </div>
+</div>
+
+<script>
+const DATA={
+  income:[10000,15000,20000,25000,30000,35000,40000,45000,50000,55000,60000,65000,70000,75000,80000,85000,90000,95000,100000,105000,110000],
+  credit:[20,24,28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100],
+  loan:[100000,150000,200000,250000,300000,350000,400000,450000,500000,550000,600000,650000,700000,500000,400000,300000,200000,230000,560000,310000,470000],
+  y:[0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+};
+const n=DATA.income.length;
+let X=DATA.income.map((_,i)=>[DATA.income[i],DATA.credit[i],DATA.loan[i]]),y=DATA.y;
+function stats(arr){const m=arr.reduce((a,b)=>a+b,0)/arr.length;const s=Math.sqrt(arr.reduce((a,b)=>a+(b-m)**2,0)/arr.length)||1;return{m,s}}
+const sc=X[0].map((_,c)=>stats(X.map(r=>r[c])));
+const Xs=X.map(r=>r.map((v,c)=>(v-sc[c].m)/sc[c].s));
+const seed=1,testN=Math.round(n*.2);
+const idx=[...Array(n).keys()].sort((a,b)=>((a*1664525+seed)%n)-((b*1664525+seed)%n));
+const tIdx=idx.slice(0,testN),trIdx=idx.slice(testN);
+const Xtr=trIdx.map(i=>Xs[i]),ytr=trIdx.map(i=>y[i]);
+const Xte=tIdx.map(i=>Xs[i]),yte=tIdx.map(i=>y[i]);
+function sig(z){return 1/(1+Math.exp(-z))}
+function train(Xn,y,lr=0.1,ep=2000){
+  const f=Xn[0].length;let w=new Array(f).fill(0),b=0;
+  for(let e=0;e<ep;e++){let dw=new Array(f).fill(0),db=0;
+    for(let i=0;i<Xn.length;i++){const z=Xn[i].reduce((s,v,j)=>s+v*w[j],b),err=sig(z)-y[i];
+      for(let j=0;j<f;j++)dw[j]+=err*Xn[i][j];db+=err}
+    for(let j=0;j<f;j++)w[j]-=(lr/Xn.length)*dw[j];b-=(lr/Xn.length)*db}
+  return{w,b}
+}
+const{w,b}=train(Xtr,ytr);
+let tp=0,tn=0,fp=0,fn=0,ok=0;
+Xte.forEach((xi,i)=>{const z=xi.reduce((s,v,j)=>s+v*w[j],b),p=sig(z)>=.5?1:0;
+  if(p===yte[i])ok++;
+  if(p===1&&yte[i]===1)tp++;else if(p===0&&yte[i]===0)tn++;else if(p===1)fp++;else fn++;
+});
+document.getElementById('acc-val').textContent=Math.round(ok/yte.length*100)+'%';
+document.getElementById('m-tn').textContent=tn;document.getElementById('m-fp').textContent=fp;
+document.getElementById('m-fn').textContent=fn;document.getElementById('m-tp').textContent=tp;
+
+function predict(){
+  const inc=parseFloat(document.getElementById('income').value);
+  const cred=parseFloat(document.getElementById('credit').value);
+  const loan=parseFloat(document.getElementById('loan').value);
+  if(isNaN(inc)||isNaN(cred)||isNaN(loan)){alert('Please fill in all three fields.');return;}
+  const xn=[inc,cred,loan].map((v,i)=>(v-sc[i].m)/sc[i].s);
+  const z=xn.reduce((s,v,j)=>s+v*w[j],b);
+  const prob=sig(z),approved=prob>=.5,pct=Math.round(prob*100);
+  const card=document.getElementById('result');
+  card.style.display='block';
+  card.className='lp-result '+(approved?'approved':'rejected');
+  document.getElementById('r-verdict').textContent=approved?'Approved':'Rejected';
+  document.getElementById('r-icon').innerHTML=approved?'<i class="ti ti-check"></i>':'<i class="ti ti-x"></i>';
+  document.getElementById('r-detail').textContent=approved
+    ?'meets approval criteria based on the model'
+    :'does not meet approval criteria based on the model';
+  document.getElementById('prob-fill').style.width=pct+'%';
+  document.getElementById('prob-pct').textContent=pct+'%';
+  document.getElementById('f-income').textContent='₹'+inc.toLocaleString();
+  document.getElementById('f-credit').textContent=cred+' / 100';
+  document.getElementById('fb-income').style.width=Math.min(inc/110000*100,100).toFixed(0)+'%';
+  document.getElementById('fb-credit').style.width=cred+'%';
+}
+</script>
